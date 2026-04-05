@@ -1,0 +1,102 @@
+[project]
+name = "llmops-databricks-course-pratikhetan"
+dynamic = ["version"]
+description = "llmops-databricks-course-pratikhetan - LLMOps Course on Databricks"
+requires-python = ">=3.12, <3.13"
+dependencies = [
+    "cffi==1.17.1",
+    "cloudpickle==3.1.1",
+    "numpy==2.4.0",
+    "pandas==2.3.0",
+    "pyarrow==22.0.0",
+    "databricks-sdk==0.85.0",
+    "pydantic==2.11.7",
+    "loguru==0.7.3",
+    "python-dotenv==1.1.1",
+    "databricks-vectorsearch==0.63",
+    "openai==2.8.0",
+    "databricks-mcp==0.4.0",
+    "backoff==2.2.1",
+    "mlflow==3.8.1",
+    "nest-asyncio==1.6.0",
+    "requests==2.32.3",
+    "trafilatura==2.0.0",
+    "langchain-text-splitters==0.3.8",
+    "databricks-agents==1.8.2",
+    "psycopg==3.3.2",
+    "psycopg-pool==3.3.0",
+    "psycopg[binary]==3.3.2"
+]
+
+[project.optional-dependencies]
+dev = ["databricks-connect>=17.0, <18",
+       "ipykernel>=6.29.5, <7",
+       "pip>=25.0.1, <26",
+       "pre-commit>=4.1.0, <5",
+       "claudetracing>=0.2.0, <1",]
+
+ci = ["pre-commit>=4.1.0, <5",
+      "pytest>=8.3.4, <9"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"your_custom_package" = ["../../../project_config.yml"]
+
+[build-system]
+requires = ["setuptools>=72.0"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["your_custom_package*", "arch_designer_agent*"]
+
+[tool.setuptools.dynamic]
+version = { file = "version.txt" }
+
+[tool.pytest.ini_options]
+addopts = "-s --no-header --no-summary"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "F",    # pyflakes rules
+    "E",    # pycodestyle error rules
+    "W",    # pycodestyle warning rules
+    "B",    # flake8-bugbear rules
+    "I",    # isort rules
+    "UP",   # pyupgrade rules
+    "SIM",  # flake8-simplify rules
+    "ERA",  # eradicate rules
+    "C",    # pylint convention rules
+    "ANN",  # flake8-annotations rules
+]
+
+ignore = [
+    "D107",   # Missing docstring in `__init__`
+    "D203",   # incorrect-blank-line-before-class
+    "D213",   # multi-line-summary-second-line
+    "C901",   # too complex
+    "ERA001", # commented out code
+    "ANN204",
+]
+
+[tool.ruff.format]
+indent-style = "space"
+
+[tool.ruff.lint.per-file-ignores]
+# MAGIC comment lines in Databricks notebooks cannot be wrapped without
+# breaking the notebook format; suppress line-length and annotation rules.
+"notebooks/*.py" = ["E501", "ANN", "E402", "F821", "SIM105", "B007", "SIM118", "B905"]
+# Closure exec_fn in create_managed_exec_fn has unavoidable Any/missing annotations.
+"src/arch_designer_agent/mcp.py" = ["ANN401", "ANN202", "ANN003"]
